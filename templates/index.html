@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Customer Churn Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <div class="logo">Customer Churn Prediction Portal</div>
+        </div>
+    </header>
+
+    <main>
+        <div class="form-container">
+            <h2>Customer Churn Prediction</h2>
+            <p>Enter the customer's details below to predict whether they are likely to leave the bank.</p>
+
+            <form method="post">
+                <div class="form-grid">
+                    {% for field in [
+                        ("Customer_Age", "Enter the customer's age (e.g., 35)"),
+                        ("Dependent_count", "Number of dependents (e.g., children)"),
+                        ("Months_on_book", "How long the customer has been with the bank"),
+                        ("Total_Relationship_Count", "Number of products customer uses"),
+                        ("Months_Inactive_12_mon", "Inactive months in the last year"),
+                        ("Contacts_Count_12_mon", "Contacts made with the bank in last year"),
+                        ("Total_Revolving_Bal", "Total outstanding balance"),
+                        ("Avg_Open_To_Buy", "Average open credit available"),
+                        ("Total_Amt_Chng_Q4_Q1", "Transaction amount change Q4 to Q1"),
+                        ("Total_Trans_Amt", "Total transaction amount"),
+                        ("Total_Trans_Ct", "Total number of transactions"),
+                        ("Total_Ct_Chng_Q4_Q1", "Transaction count change Q4 to Q1"),
+                        ("Avg_Utilization_Ratio", "Average credit utilization ratio")
+                    ] %}
+                    <div class="input-with-info">
+                        <input 
+                            type="{{ 'text' if 'Chng' in field[0] or 'Ratio' in field[0] else 'number' }}" 
+                            name="{{ field[0] }}" 
+                            placeholder="{{ field[0].replace('_', ' ') }}" 
+                            required>
+                        <span class="info-icon" title="{{ field[1] }}">ℹ️</span>
+                    </div>
+                    {% endfor %}
+
+                    <select name="Gender" required>
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                    </select>
+
+                    <select name="Marital_Status" required>
+                        <option value="" disabled selected>Marital Status</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Married">Married</option>
+                        <option value="Single">Single</option>
+                        <option value="Unknown">Unknown</option>
+                    </select>
+
+                    <select name="Education_Level" required>
+                        <option value="" disabled selected>Education Level</option>
+                        <option value="College">College</option>
+                        <option value="Doctorate">Doctorate</option>
+                        <option value="Graduate">Graduate</option>
+                    </select>
+                </div>
+
+                <button type="submit">Predict</button>
+            </form>
+
+            {% if prediction %}
+            <div class="prediction-box">
+                <h3>Prediction:</h3>
+                <p>{{ prediction }}</p>
+            </div>
+            {% endif %}
+
+            <div class="dashboard">
+                <h3>📊 Current Stats</h3>
+                <canvas id="churnChart" width="300" height="100"></canvas>
+                <canvas id="eduChart" width="300" height="100"></canvas>
+                <canvas id="ageChart" width="300" height="100"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const churnCtx = document.getElementById('churnChart');
+        const eduCtx = document.getElementById('eduChart');
+        const ageCtx = document.getElementById('ageChart');
+
+        new Chart(churnCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Stay', 'Exit'],
+                datasets: [{
+                    data: [{{ churn_data.stay }}, {{ churn_data.exit }}],
+                    backgroundColor: ['#4CAF50', '#F44336']
+                }]
+            }
+        });
+
+        new Chart(eduCtx, {
+            type: 'bar',
+            data: {
+                labels: [{% for key in education_data.keys() %}'{{ key }}',{% endfor %}],
+                datasets: [{
+                    label: 'Education Levels',
+                    data: [{% for value in education_data.values() %}{{ value }},{% endfor %}],
+                    backgroundColor: '#2196F3'
+                }]
+            }
+        });
+
+        new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+                labels: [{% for key in age_group_data.keys() %}'{{ key }}',{% endfor %}],
+                datasets: [{
+                    label: 'Age Groups',
+                    data: [{% for value in age_group_data.values() %}{{ value }},{% endfor %}],
+                    backgroundColor: '#9C27B0'
+                }]
+            }
+        });
+    </script>
+</body>
+</html>
